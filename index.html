@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Animal Explorer</title>
+<style>
+  body { font-family: sans-serif; text-align: center; background-color: #e0f7fa; }
+  #game { margin: 20px auto; width: 600px; height: 400px; background-color: #a5d6a7; position: relative; border: 3px solid #388e3c; }
+  #player { width: 40px; height: 40px; background-color: orange; position: absolute; bottom: 10px; left: 10px; border-radius: 5px; }
+  #obstacle { width: 40px; height: 40px; background-color: brown; position: absolute; bottom: 10px; left: 500px; }
+  #questionBox { margin-top: 20px; display: none; }
+  button { margin: 5px; padding: 5px 10px; }
+</style>
+</head>
+<body>
+
+<h1>Animal Explorer 🌳</h1>
+<div id="game">
+  <div id="player"></div>
+  <div id="obstacle"></div>
+</div>
+
+<div id="questionBox">
+  <p id="questionText"></p>
+  <input type="text" id="answerInput" placeholder="Jawaban...">
+  <button onclick="checkAnswer()">Jawab</button>
+</div>
+
+<script>
+let player = document.getElementById('player');
+let obstacle = document.getElementById('obstacle');
+let questionBox = document.getElementById('questionBox');
+let questionText = document.getElementById('questionText');
+let answerInput = document.getElementById('answerInput');
+
+let playerPos = 10;
+let obstaclePos = 500;
+let gameInterval;
+let currentPhase = 0;
+
+const questions = [
+  { q: "Hewan apa yang memakan rumput di hutan?", a: "rusa" },
+  { q: "Pohon apa yang menghasilkan buah apel?", a: "apel" },
+  { q: "Burung apa yang bisa meniru suara manusia?", a: "burung beo" }
+];
+
+function startGame() {
+  gameInterval = setInterval(() => {
+    obstaclePos -= 5;
+    obstacle.style.left = obstaclePos + "px";
+    
+    if (obstaclePos <= playerPos + 40) {
+      clearInterval(gameInterval);
+      showQuestion();
+    }
+    
+    if (obstaclePos <= 0) {
+      obstaclePos = 500;
+    }
+  }, 50);
+}
+
+function showQuestion() {
+  questionText.innerText = questions[currentPhase].q;
+  questionBox.style.display = "block";
+}
+
+function checkAnswer() {
+  let answer = answerInput.value.toLowerCase().trim();
+  if(answer === questions[currentPhase].a.toLowerCase()) {
+    alert("Jawaban benar! Lanjut ke fase berikutnya.");
+    questionBox.style.display = "none";
+    answerInput.value = "";
+    currentPhase++;
+    if(currentPhase >= questions.length) {
+      alert("🎉 Selamat! Kamu berhasil menjelajahi hutan dan menjawab semua pertanyaan!");
+      resetGame();
+    } else {
+      obstaclePos = 500;
+      startGame();
+    }
+  } else {
+    alert("Jawaban salah, coba lagi!");
+    answerInput.value = "";
+  }
+}
+
+function resetGame() {
+  currentPhase = 0;
+  obstaclePos = 500;
+  startGame();
+}
+
+document.addEventListener('keydown', (e) => {
+  if(e.key === "ArrowUp") {
+    if(playerPos < 360) playerPos += 50;
+  }
+  if(e.key === "ArrowDown") {
+    if(playerPos > 10) playerPos -= 50;
+  }
+  player.style.bottom = playerPos + "px";
+});
+
+startGame();
+</script>
+
+</body>
+</html>
